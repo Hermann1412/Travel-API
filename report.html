@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Travel API – Technical Report</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 13px;
+      color: #1a1a2e;
+      background: #fff;
+      padding: 40px 60px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    /* ── Cover ── */
+    .cover {
+      text-align: center;
+      padding: 60px 0 40px;
+      border-bottom: 3px solid #16213e;
+      margin-bottom: 40px;
+    }
+    .cover h1 { font-size: 28px; color: #16213e; letter-spacing: 1px; }
+    .cover .subtitle { font-size: 15px; color: #555; margin-top: 8px; }
+    .cover .meta { margin-top: 30px; font-size: 13px; color: #333; line-height: 2; }
+    .cover .meta strong { color: #16213e; }
+
+    /* ── Headings ── */
+    h2 {
+      font-size: 17px;
+      color: #16213e;
+      border-left: 5px solid #0f3460;
+      padding-left: 10px;
+      margin: 36px 0 14px;
+    }
+    h3 {
+      font-size: 14px;
+      color: #0f3460;
+      margin: 22px 0 8px;
+    }
+
+    /* ── Text ── */
+    p { line-height: 1.75; margin-bottom: 10px; }
+
+    /* ── Code blocks ── */
+    pre, code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 12px;
+    }
+    pre {
+      background: #f4f6fb;
+      border: 1px solid #d0d7e6;
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 10px 0 18px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    code { background: #eef1f9; padding: 1px 5px; border-radius: 3px; }
+
+    /* ── Tables ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px;
+      font-size: 12.5px;
+    }
+    th {
+      background: #16213e;
+      color: #fff;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    td { padding: 7px 12px; border-bottom: 1px solid #dde3ef; }
+    tr:nth-child(even) td { background: #f4f6fb; }
+
+    /* ── Endpoint cards ── */
+    .endpoint {
+      border: 1px solid #d0d7e6;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+    }
+    .endpoint .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #fff;
+      margin-right: 8px;
+      letter-spacing: 0.5px;
+    }
+    .get    { background: #2e86de; }
+    .post   { background: #27ae60; }
+    .put    { background: #e67e22; }
+    .delete { background: #c0392b; }
+
+    .endpoint .url  { font-family: monospace; font-size: 13px; color: #16213e; }
+    .endpoint p     { margin-top: 8px; }
+
+    /* ── Screenshot section ── */
+    .screenshot-box {
+      border: 2px dashed #aab4cc;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      color: #6b7a9b;
+      margin: 14px 0 22px;
+      font-style: italic;
+      min-height: 80px;
+    }
+    .screenshot-box img {
+      max-width: 100%;
+      border-radius: 6px;
+      margin-top: 10px;
+      border: 1px solid #ccd;
+    }
+
+    /* ── Line-by-line explanation ── */
+    .line-table td:first-child {
+      width: 100px;
+      font-family: monospace;
+      color: #0f3460;
+      font-weight: bold;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    /* ── Print ── */
+    @media print {
+      body { padding: 20px 30px; }
+      .cover { page-break-after: always; }
+      h2 { page-break-before: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════ COVER PAGE ═══════════════════════ -->
+<div class="cover">
+  <h1>Travel Destinations REST API</h1>
+  <div class="subtitle">Technical Report — Flask + SQLAlchemy + SQLite</div>
+  <div class="meta">
+    <strong>Author:</strong> Hermann N'zi Ngenda<br/>
+    <strong>Course:</strong> Python API Development<br/>
+    <strong>Tool:</strong> Flask · SQLite · HTTPie<br/>
+    <strong>Date:</strong> May 2026
+  </div>
+</div>
+
+<!-- ═══════════════════════ 1. INTRODUCTION ═══════════════════ -->
+<h2>1. Introduction</h2>
+<p>
+  This project is a RESTful API built with <strong>Python</strong> and the
+  <strong>Flask</strong> micro-framework. It manages a collection of travel
+  destinations stored in a local <strong>SQLite</strong> database. The API
+  supports the four standard CRUD operations — Create, Read, Update, and
+  Delete — exposed as HTTP endpoints. It was tested locally using
+  <strong>HTTPie</strong>, a command-line HTTP client.
+</p>
+
+<!-- ═══════════════════════ 2. TECH STACK ════════════════════ -->
+<h2>2. Technologies Used</h2>
+<table>
+  <tr><th>Technology</th><th>Version / Notes</th><th>Role</th></tr>
+  <tr><td>Python 3</td><td>3.10+</td><td>Programming language</td></tr>
+  <tr><td>Flask</td><td>latest</td><td>Web framework &amp; routing</td></tr>
+  <tr><td>Flask-SQLAlchemy</td><td>latest</td><td>ORM / database abstraction</td></tr>
+  <tr><td>SQLite</td><td>built-in</td><td>Local file-based database</td></tr>
+  <tr><td>HTTPie</td><td>latest</td><td>API testing from the terminal</td></tr>
+</table>
+
+<!-- ═══════════════════════ 3. PROJECT STRUCTURE ════════════ -->
+<h2>3. Project Structure</h2>
+<pre>
+Python_API/
+├── main.py          ← All routes, database model, and app configuration
+├── README.md        ← Setup and usage instructions
+├── report.html      ← This report (print to PDF)
+└── instance/
+    └── travel.db    ← SQLite database (auto-created on first run)
+</pre>
+
+<!-- ═══════════════════════ 4. CODE WALKTHROUGH ══════════════ -->
+<h2>4. Code Walkthrough (Line by Line)</h2>
+
+<h3>4.1 Imports</h3>
+<pre>from flask import Flask, jsonify, request
+from flask_sqlalchemy import SQLAlchemy</pre>
+<table class="line-table">
+  <tr><td>Flask</td><td>The core class that represents the web application.</td></tr>
+  <tr><td>jsonify</td><td>Converts Python dicts and lists into proper JSON HTTP responses with the correct <code>Content-Type: application/json</code> header.</td></tr>
+  <tr><td>request</td><td>A global object that holds all data about the current incoming HTTP request — including the JSON body sent by the client.</td></tr>
+  <tr><td>SQLAlchemy</td><td>The ORM extension. It maps Python classes to database tables and lets you run queries with Python syntax instead of raw SQL.</td></tr>
+</table>
+
+<h3>4.2 App &amp; Database Initialisation</h3>
+<pre>app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///travel.db"
+db = SQLAlchemy(app)</pre>
+<table class="line-table">
+  <tr><td>Flask(__name__)</td><td>Creates the Flask app. <code>__name__</code> is the name of the current Python module — Flask uses it to find templates and static files.</td></tr>
+  <tr><td>DATABASE_URI</td><td>Tells SQLAlchemy which database to connect to. <code>sqlite:///travel.db</code> means a local file called <em>travel.db</em> will be created in the <code>instance/</code> folder.</td></tr>
+  <tr><td>SQLAlchemy(app)</td><td>Binds the ORM to our Flask app so that models and database sessions are tied to the request lifecycle.</td></tr>
+</table>
+
+<h3>4.3 The Destination Model</h3>
+<pre>class Destination(db.Model):
+    id          = db.Column(db.Integer, primary_key=True)
+    destination = db.Column(db.String(50), nullable=False)
+    country     = db.Column(db.String(50), nullable=False)
+    rating      = db.Column(db.Float,      nullable=False)
+
+    def to_dict(self):
+        return { "id": self.id, "destination": self.destination,
+                 "country": self.country, "rating": self.rating }</pre>
+<table class="line-table">
+  <tr><td>db.Model</td><td>Every class that inherits from <code>db.Model</code> becomes a table in the database. SQLAlchemy automatically names the table after the class (<em>destination</em>).</td></tr>
+  <tr><td>id</td><td>Integer primary key. SQLAlchemy auto-increments it for each new row, so you never need to set it manually.</td></tr>
+  <tr><td>destination</td><td>A text column, maximum 50 characters. <code>nullable=False</code> means the database will refuse to save a row if this field is missing.</td></tr>
+  <tr><td>country</td><td>Same type as <em>destination</em> — stores the country name.</td></tr>
+  <tr><td>rating</td><td>A floating-point number (e.g. <em>4.5</em>) representing the user's rating.</td></tr>
+  <tr><td>to_dict()</td><td>A helper method that converts the model object into a plain Python dict. <code>jsonify()</code> only accepts dicts/lists, so this conversion is required before returning data to the client.</td></tr>
+</table>
+
+<h3>4.4 Table Creation</h3>
+<pre>with app.app_context():
+    db.create_all()</pre>
+<table class="line-table">
+  <tr><td>app_context()</td><td>Database operations need an active application context. This block creates one manually so we can interact with the database at startup (outside of an HTTP request).</td></tr>
+  <tr><td>db.create_all()</td><td>Reads every <code>db.Model</code> class in the project and creates the corresponding table in <em>travel.db</em> if it does not already exist. Safe to call on every startup.</td></tr>
+</table>
+
+<h3>4.5 GET / — Home</h3>
+<pre>@app.route("/")
+def home():
+    return jsonify({"message": "Welcome to the Travel API"})</pre>
+<table class="line-table">
+  <tr><td>@app.route</td><td>A decorator that registers the function as a handler for <code>GET /</code>. When Flask receives a request to that URL it calls <code>home()</code>.</td></tr>
+  <tr><td>jsonify(…)</td><td>Wraps the dict in a JSON response. Default HTTP status is <strong>200 OK</strong>.</td></tr>
+</table>
+
+<h3>4.6 GET /destinations — List All</h3>
+<pre>@app.route("/destinations", methods=["GET"])
+def get_destinations():
+    destinations = Destination.query.all()
+    return jsonify([destination.to_dict() for destination in destinations])</pre>
+<table class="line-table">
+  <tr><td>.query.all()</td><td>Runs <code>SELECT * FROM destination</code> and returns a Python list of Destination objects.</td></tr>
+  <tr><td>list comp.</td><td>Iterates over each object and calls <code>to_dict()</code>, building a list of plain dicts that <code>jsonify()</code> can serialise.</td></tr>
+</table>
+
+<h3>4.7 GET /destinations/&lt;id&gt; — Get One</h3>
+<pre>@app.route("/destinations/&lt;int:destination_id&gt;", methods=["GET"])
+def get_destination(destination_id):
+    destination = Destination.query.get(destination_id)
+    if destination:
+        return jsonify(destination.to_dict())
+    else:
+        return jsonify({"error": "Destination not found!"}), 404</pre>
+<table class="line-table">
+  <tr><td>&lt;int:id&gt;</td><td>Flask extracts the integer from the URL (e.g. <code>/destinations/2</code> → <code>destination_id = 2</code>) and passes it as a function argument.</td></tr>
+  <tr><td>.query.get()</td><td>Looks up a row by its primary key. Returns <code>None</code> if no row is found.</td></tr>
+  <tr><td>404</td><td>Standard HTTP status for "resource not found". Passing it as a second return value sets the response status code.</td></tr>
+</table>
+
+<h3>4.8 POST /destinations — Create</h3>
+<pre>@app.route("/destinations", methods=["POST"])
+def add_destination():
+    data = request.get_json()
+    new_destination = Destination(destination=data["destination"],
+                                  country=data["country"],
+                                  rating=data["rating"])
+    db.session.add(new_destination)
+    db.session.commit()
+    return jsonify(new_destination.to_dict()), 201</pre>
+<table class="line-table">
+  <tr><td>get_json()</td><td>Parses the JSON body of the incoming request into a Python dict.</td></tr>
+  <tr><td>Destination(…)</td><td>Creates a new in-memory model object with the values from the request.</td></tr>
+  <tr><td>session.add()</td><td>Stages the new object for insertion (equivalent to writing the SQL <code>INSERT</code> statement).</td></tr>
+  <tr><td>session.commit()</td><td>Executes all staged operations and permanently saves them to the database file.</td></tr>
+  <tr><td>201</td><td>HTTP status <strong>201 Created</strong> — signals that a new resource was successfully created.</td></tr>
+</table>
+
+<h3>4.9 PUT /destinations/&lt;id&gt; — Update</h3>
+<pre>@app.route("/destinations/&lt;int:destination_id&gt;", methods=["PUT"])
+def update_destinations(destination_id):
+    data = request.get_json()
+    destination = Destination.query.get(destination_id)
+    if destination:
+        destination.destination = data.get("destination", destination.destination)
+        destination.country     = data.get("country",     destination.country)
+        destination.rating      = data.get("rating",      destination.rating)
+        db.session.commit()
+        return jsonify(destination.to_dict())
+    else:
+        return jsonify({"error": "Destination not found!"}), 404</pre>
+<table class="line-table">
+  <tr><td>data.get(k, v)</td><td>Returns the value from the request JSON if the key is present, otherwise keeps the existing column value. This allows <em>partial updates</em> — the client does not have to send every field.</td></tr>
+  <tr><td>commit()</td><td>SQLAlchemy tracks changes to fetched objects automatically. A commit is all that is needed to persist the updates.</td></tr>
+</table>
+
+<h3>4.10 DELETE /destinations/&lt;id&gt; — Delete</h3>
+<pre>@app.route("/destinations/&lt;int:destination_id&gt;", methods=["DELETE"])
+def delete_destination(destination_id):
+    destination = Destination.query.get(destination_id)
+    if destination:
+        db.session.delete(destination)
+        db.session.commit()
+        return jsonify({"message": "destination was deleted!"})
+    else:
+        return jsonify({"error": "Destination not found!"}), 404</pre>
+<table class="line-table">
+  <tr><td>session.delete()</td><td>Stages the object for deletion (equivalent to <code>DELETE FROM destination WHERE id = ?</code>).</td></tr>
+  <tr><td>commit()</td><td>Executes the delete and removes the row permanently from the database.</td></tr>
+</table>
+
+<!-- ═══════════════════════ 5. API ENDPOINTS ════════════════ -->
+<h2>5. API Endpoints Summary</h2>
+
+<div class="endpoint">
+  <span class="badge get">GET</span><span class="url">/</span>
+  <p>Health-check. Returns a welcome message to confirm the API is running.</p>
+</div>
+
+<div class="endpoint">
+  <span class="badge get">GET</span><span class="url">/destinations</span>
+  <p>Returns a JSON array containing all destinations stored in the database.</p>
+</div>
+
+<div class="endpoint">
+  <span class="badge get">GET</span><span class="url">/destinations/&lt;id&gt;</span>
+  <p>Returns the destination with the given integer ID, or <code>404</code> if it does not exist.</p>
+</div>
+
+<div class="endpoint">
+  <span class="badge post">POST</span><span class="url">/destinations</span>
+  <p>Creates a new destination. Expects a JSON body:<br/>
+  <code>{ "destination": "Paris", "country": "France", "rating": 4.8 }</code><br/>
+  Returns the created object with status <code>201</code>.</p>
+</div>
+
+<div class="endpoint">
+  <span class="badge put">PUT</span><span class="url">/destinations/&lt;id&gt;</span>
+  <p>Updates one or more fields of an existing destination. Only the fields included in the request body are modified.</p>
+</div>
+
+<div class="endpoint">
+  <span class="badge delete">DELETE</span><span class="url">/destinations/&lt;id&gt;</span>
+  <p>Permanently deletes the destination with the given ID from the database.</p>
+</div>
+
+<!-- ═══════════════════════ 6. TESTING WITH HTTPie ══════════ -->
+<h2>6. Testing with HTTPie</h2>
+<p>All tests were run locally against <code>http://127.0.0.1:5000</code>.</p>
+
+<h3>Start the server</h3>
+<pre>python main.py</pre>
+
+<h3>Add a destination (POST)</h3>
+<pre>http POST http://127.0.0.1:5000/destinations \
+  destination="Paris" country="France" rating:=4.8</pre>
+
+<h3>List all destinations (GET)</h3>
+<pre>http GET http://127.0.0.1:5000/destinations</pre>
+
+<h3>Get one destination (GET)</h3>
+<pre>http GET http://127.0.0.1:5000/destinations/1</pre>
+
+<h3>Update a destination (PUT)</h3>
+<pre>http PUT http://127.0.0.1:5000/destinations/1 rating:=5.0</pre>
+
+<h3>Delete a destination (DELETE)</h3>
+<pre>http DELETE http://127.0.0.1:5000/destinations/1</pre>
+
+<!-- ═══════════════════════ 7. TEST RESULTS ════════════════ -->
+<h2>7. Test Results (Screenshots)</h2>
+<p>The following screenshots were captured during local testing with HTTPie.</p>
+
+<h3>POST — Adding a destination</h3>
+<div class="screenshot-box">
+  <!-- Replace the line below with: <img src="your-screenshot.png" alt="POST result"/> -->
+  <img src="POST.png" alt="POST result"/>
+</div>
+
+<h3>GET — Listing all destinations</h3>
+<div class="screenshot-box">
+  <img src="GET.png" alt="POST result"/>
+</div>
+
+<h3>PUT — Updating a destination</h3>
+<div class="screenshot-box">
+  <img src="PUT.png" alt="POST result"/>
+</div>
+
+<h3>DELETE — Removing a destination</h3>
+<div class="screenshot-box">
+  <img src="DELETE.png" alt="POST result"/>
+</div>
+
+<!-- ═══════════════════════ 8. CONCLUSION ═══════════════════ -->
+<h2>8. Conclusion</h2>
+<p>
+  This project demonstrates how to build a fully functional REST API in Python
+  using Flask and SQLAlchemy with minimal code. The five endpoints cover every
+  standard CRUD operation. SQLite makes the setup completely portable — no
+  database server installation is required. HTTPie provides a clean,
+  human-readable way to test the API directly from the terminal.
+</p>
+<p>
+  Future improvements could include input validation (e.g. checking that
+  <code>rating</code> is between 0 and 5), authentication, and pagination for
+  the list endpoint.
+</p>
+
+<hr style="margin-top:50px; border-color:#ccd;"/>
+<p style="text-align:center; color:#888; font-size:11px; margin-top:12px;">
+  Hermann N'zi Ngenda &nbsp;·&nbsp; Travel Destinations API &nbsp;·&nbsp; May 2026
+</p>
+
+</body>
+</html>
